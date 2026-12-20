@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "JMG Traiteur",
+        "description": "Enter the credentials of your commande.jmg-traiteur.com account. They are only stored in your Home Assistant.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "JMG Traiteur",
+        "description": "The site rejected the password for account {identifiant}. Enter the new password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid username or password.",
+      "cannot_connect": "Cannot reach commande.jmg-traiteur.com. Try again later.",
+      "unknown": "Unexpected error, check the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Password updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "JMG Traiteur",
+        "data": {
+          "intervalle": "Update every (hours)"
+        }
+      }
+    }
+  }
+}

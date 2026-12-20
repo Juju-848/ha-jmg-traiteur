@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "JMG Traiteur",
+        "description": "Saisis les identifiants de ton compte sur commande.jmg-traiteur.com. Ils restent enregistrés uniquement dans ton Home Assistant.",
+        "data": { "username": "Identifiant", "password": "Mot de passe" }
+      },
+      "reauth_confirm": {
+        "title": "JMG Traiteur",
+        "description": "Le site a refusé le mot de passe du compte {identifiant}. Saisis le nouveau mot de passe.",
+        "data": { "password": "Mot de passe" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Identifiant ou mot de passe incorrect.",
+      "cannot_connect": "Impossible de joindre commande.jmg-traiteur.com. Réessaie plus tard.",
+      "unknown": "Erreur inattendue, regarde le journal de Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Ce compte est déjà configuré.",
+      "reauth_successful": "Mot de passe mis à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "JMG Traiteur",
+        "data": { "intervalle": "Mise à jour toutes les (heures)" }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Carte Markdown native : Modifier le tableau de bord → Ajouter une carte → Manuel, puis coller.
+type: markdown
+title: Menus JMG
+content: |
+  {% set p = 'sensor.jmg_traiteur_' %}
+  {% set mois = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'] %}
+  {% set jours = ['Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.','Dim.'] %}
+  {% macro jour(d) %}{% set d = as_datetime(d) %}{{ jours[d.weekday()] }} {{ d.day }} {{ mois[d.month - 1] }}{% endmacro %}
+  {% macro repas(e) %}{% set plats = state_attr(p ~ e, 'plats') %}{{ plats | join(' · ') if plats else '_Pas de repas commandé_' }}{% endmacro %}
+  ## 🍽️ Aujourd'hui
+  {{ repas('repas_du_jour') }}
+  {%- set kcal = states(p ~ 'calories_du_jour') | int(0) %}{% if kcal %} <sub>({{ kcal }} kcal)</sub>{% endif %}
+
+  **Demain :** {{ repas('repas_de_demain') }}
+
+  {% set demain = (now() + timedelta(days=1)).date() | string %}
+  {% set menus = states[p ~ 'menus'].attributes if states[p ~ 'menus'] else {} %}
+  {% set suite = menus.items() | selectattr(0, 'match', '\\d{4}-\\d\\d-\\d\\d$') | selectattr(0, '>', demain) | list %}
+  {% if suite %}
+  | Jour | Menu |
+  |:--|:--|
+  {% for d, v in suite -%}
+  | {{ jour(d) }} | {{ v.plats | join(' · ') if v.commande else '–' }} |
+  {% endfor %}
+  {% endif %}
+
+  {% set n = states(p ~ 'repas_a_payer') | int(0) %}
+  {% if n %}💶 **{{ n }} repas à payer** : {{ '%.2f' | format(states(p ~ 'montant_a_payer') | float(0)) | replace('.', ',') }} €{% else %}✅ Rien à payer{% endif %}

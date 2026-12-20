@@ -1,0 +1,13 @@
+{
+  "domain": "jmg_traiteur",
+  "name": "JMG Traiteur",
+  "codeowners": ["@Juju-848"],
+  "config_flow": true,
+  "documentation": "https://github.com/Juju-848/ha-jmg-traiteur",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Juju-848/ha-jmg-traiteur/issues",
+  "requirements": ["beautifulsoup4>=4.12"],
+  "single_config_entry": false,
+  "version": "1.0.0"
+}
