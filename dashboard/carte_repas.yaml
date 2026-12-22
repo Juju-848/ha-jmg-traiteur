@@ -1,0 +1,11 @@
+# Carte « JMG Traiteur – Repas du midi » (installée par l'intégration, rien à ajouter).
+# Modifier le tableau de bord → Ajouter une carte → cherche « JMG », ou Manuel puis colle :
+type: custom:jmg-menu-card
+# Options (toutes facultatives, aussi réglables dans l'éditeur visuel) :
+# entity: sensor.jmg_traiteur_menus   # autre compte : sensor.jmg_traiteur_menus_2
+# affichage: complet                  # ou compact (une ligne, clic pour déplier)
+# on_click: deplier                   # ou plus_d_infos, aucun
+# bascule: 14                         # heure à partir de laquelle on affiche le repas du lendemain
+# jours: 10                           # nombre de jours dans le bandeau
+# calories: true
+# paiement: true

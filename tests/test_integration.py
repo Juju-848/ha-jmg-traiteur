@@ -148,3 +148,13 @@ async def test_options(hass: HomeAssistant, aioclient_mock):
     assert r["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.runtime_data.update_interval.total_seconds() == 3 * 3600
+
+
+async def test_carte_servie(hass: HomeAssistant, aioclient_mock, hass_client):
+    await _setup(hass, aioclient_mock)
+    client = await hass_client()
+    resp = await client.get("/jmg_traiteur/jmg-traiteur-card.js")
+    assert resp.status == 200
+    js = await resp.text()
+    assert 'customElements.define("jmg-menu-card"' in js
+    assert 'await customElements.whenDefined("home-assistant")' in js

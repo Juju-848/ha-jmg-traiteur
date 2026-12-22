@@ -54,11 +54,26 @@ Copie le dossier `custom_components/jmg_traiteur` dans `/config/custom_component
 ### Depuis l'ancienne app AppDaemon
 Les noms changent : `sensor.jmg_menus` → `sensor.jmg_traiteur_menus`, `sensor.jmg_nombre_repas_a_payer` → `sensor.jmg_traiteur_repas_a_payer`, `sensor.jmg_montant_a_payer` → `sensor.jmg_traiteur_montant_a_payer`, `sensor.jmg_calories_today` → `sensor.jmg_traiteur_calories_du_jour`. Les attributs par date de `sensor.jmg_traiteur_menus` gardent la même forme (`plats`, `calories`), avec en plus `commande` ; la date est en français et un jour sans commande a une liste `plats` vide (au lieu de « pas de repas commandé »).
 
-## Exemple de carte
+## Carte de tableau de bord
 
-<img src="docs/apercu_carte.png" width="420" alt="Aperçu de la carte">
+<img src="docs/apercu_carte.png" width="640" alt="Aperçu de la carte sur PC"> <img src="docs/apercu_mobile.png" width="240" alt="Aperçu de la carte sur téléphone">
 
-Carte **Markdown native** (rien à installer) : le repas du jour avec ses calories, celui de demain, les jours suivants, puis le montant à payer. **Modifier le tableau de bord → Ajouter une carte → Manuel**, puis colle :
+L'intégration installe elle-même la carte **« JMG Traiteur – Repas du midi »** (aucune ressource à ajouter) : **Modifier le tableau de bord → Ajouter une carte**, puis cherche « JMG ». Elle a un éditeur visuel et s'adapte au thème clair ou sombre et à la largeur de l'écran.
+
+- **Repas du midi** : les plats du jour avec leurs calories. Après 14 h (réglable), la carte passe au prochain repas.
+- **Les prochains jours** : un bandeau de jours (point vert = repas commandé). Clic sur un jour pour voir son menu ; sur grand écran, la liste détaillée s'affiche à côté.
+- **Repas à payer** : nombre de livraisons dues et montant (clic : fiche du capteur).
+- **Affichage simple** : une seule ligne (prochain repas et montant dû) qui se déplie au clic.
+
+```yaml
+type: custom:jmg-menu-card
+```
+
+Les options sont listées dans [`dashboard/carte_repas.yaml`](dashboard/carte_repas.yaml). Les icônes des plats (entrée, plat, accompagnement, laitage, dessert) sont devinées d'après leur nom, le site ne le précisant pas.
+
+<details><summary>Carte Markdown (sans JavaScript)</summary>
+
+**Modifier le tableau de bord → Ajouter une carte → Manuel**, puis colle :
 
 ```yaml
 # Carte Markdown native : Modifier le tableau de bord → Ajouter une carte → Manuel, puis coller.
@@ -92,6 +107,7 @@ content: |
 ```
 
 Le fichier est aussi dans [`dashboard/carte_menus.yaml`](dashboard/carte_menus.yaml). Si tes entités ont un autre préfixe (2ᵉ compte), change `sensor.jmg_traiteur_` à la 1ʳᵉ ligne.
+</details>
 
 ## Tests
 
