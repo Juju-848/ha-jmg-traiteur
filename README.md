@@ -63,6 +63,7 @@ L'intégration installe elle-même la carte **« JMG Traiteur – Repas du midi 
 - **Repas du midi** : les plats du jour avec leurs calories. Après 14 h (réglable), la carte passe au prochain repas.
 - **Les prochains jours** : un bandeau de jours (point vert = repas commandé). Clic sur un jour pour voir son menu ; sur grand écran, la liste détaillée s'affiche à côté.
 - **Repas à payer** : nombre de livraisons dues et montant (clic : fiche du capteur).
+- **Replié « prochains jours »** : seulement le bandeau des jours (et le montant dû). Un clic sur un jour déplie la carte complète sur ce jour ; un clic sur l'en-tête vert la replie.
 - **Affichage simple** : une seule ligne (prochain repas et montant dû) qui se déplie au clic.
 
 ```yaml

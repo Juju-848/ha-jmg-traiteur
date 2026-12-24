@@ -5,7 +5,7 @@
  *   custom:jmg-menu-card   Repas du jour (ou le prochain), jours suivants et montant à payer
  */
 
-const CARDS_VERSION = "0.1.1";
+const CARDS_VERSION = "0.1.2";
 
 // Home Assistant remplace le registre des éléments (window.customElements) à son démarrage.
 // Une carte déclarée avant ce moment lui reste inconnue (« Erreur de configuration »).
@@ -165,6 +165,15 @@ const STYLES = `
   .compact .big { font-size: 15px; font-weight: 800; color: var(--jmg-text); white-space: nowrap; }
   .compact .big.due { color: var(--jmg-warm); }
 
+  .fold { display: flex; align-items: center; gap: 12px; padding: 12px 14px 4px; }
+  .fold .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--jmg-accent) 16%, transparent); color: var(--jmg-accent); --mdc-icon-size: 20px; }
+  .fold .grow { flex: 1; min-width: 0; }
+  .fold .ttl { font-weight: 800; color: var(--jmg-text); }
+  .fold .due { font-size: 14px; font-weight: 800; color: var(--jmg-warm); white-space: nowrap; }
+  .fold .chev { color: var(--jmg-muted); --mdc-icon-size: 20px; }
+  .fold + .strip { padding-top: 10px; padding-bottom: 14px; }
+
   @container (min-width: 520px) {
     .body { display: grid; grid-template-columns: 1.25fr 1fr; }
     .hero { padding: 20px 22px 22px; }
@@ -210,7 +219,7 @@ class JmgMenuCard extends HTMLElement {
       paiement: true,
       ...config,
     };
-    this._expanded = this._config.affichage !== "compact";
+    this._expanded = this._config.affichage === "complet";
     this._sel = undefined;
     this._render();
   }
@@ -240,7 +249,8 @@ class JmgMenuCard extends HTMLElement {
   }
 
   getCardSize() {
-    return this._expanded ? 7 : 1;
+    if (this._expanded) return 7;
+    return this._config.affichage === "jours" ? 2 : 1;
   }
 
   getGridOptions() {
@@ -278,7 +288,8 @@ class JmgMenuCard extends HTMLElement {
     const days = this._days(today);
     const auto = this._focus(days, today, hour);
     const day = days.find((d) => d.key === this._sel) || auto;
-    return `<ha-card>${this._expanded ? this._full(days, day, today) : this._compact(day, today)}</ha-card>`;
+    const folded = this._config.affichage === "jours" ? this._daysOnly(days, day, today) : this._compact(day, today);
+    return `<ha-card>${this._expanded ? this._full(days, day, today) : folded}</ha-card>`;
   }
 
   _compact(day, today) {
@@ -300,10 +311,37 @@ class JmgMenuCard extends HTMLElement {
     </div>`;
   }
 
+  _chips(shown, day, today) {
+    const h = this._hass;
+    return shown
+      .map((d) => {
+        const cls = ["day", d.commande ? "on" : "off", d.key === today && "today", d.key === day?.key && "sel"].filter(Boolean).join(" ");
+        const label = `${relDay(h, d.key, today)} : ${d.commande ? d.plats.join(", ") : "pas de repas commandé"}`;
+        return `<button class="${cls}" role="tab" aria-selected="${d.key === day?.key}" title="${esc(label)}" aria-label="${esc(label)}" data-action="day:${d.key}">
+          <span class="wd">${esc(fmtDay(h, d.key, { weekday: "short" }).replace(".", ""))}</span>
+          <span class="n tabular">${esc(fmtDay(h, d.key, { day: "numeric" }))}</span><i></i></button>`;
+      })
+      .join("");
+  }
+
+  /* Affichage replié « prochains jours » : le bandeau seul ; un clic déplie la carte complète */
+  _daysOnly(days, day, today) {
+    const h = this._hass;
+    const shown = days.slice(0, Number(this._config.jours) || 10);
+    const pay = this._config.paiement ? this._payment() : null;
+    return `<div class="fold clickable" tabindex="0" role="button" aria-expanded="false" data-action="card">
+        <span class="ic"><ha-icon icon="mdi:silverware-fork-knife"></ha-icon></span>
+        <div class="grow"><div class="ttl">Les prochains jours</div><div class="eyebrow">Repas du midi</div></div>
+        ${pay?.n ? `<span class="due tabular">${euros(h, pay.amount)}</span>` : ""}
+        <ha-icon class="chev" icon="mdi:chevron-down"></ha-icon>
+      </div>
+      ${shown.length ? `<div class="strip" role="tablist">${this._chips(shown, day, today)}</div>` : `<div class="empty">Aucun menu publié pour les prochains jours.</div>`}`;
+  }
+
   _full(days, day, today) {
     const h = this._hass;
     const c = this._config;
-    const collapsible = c.affichage === "compact";
+    const collapsible = c.affichage !== "complet";
     let hero;
     if (!day) {
       hero = `<div class="none">Aucun menu publié pour les prochains jours.</div>`;
@@ -329,15 +367,7 @@ class JmgMenuCard extends HTMLElement {
 
     const shown = days.slice(0, Number(c.jours) || 10);
     const strip = shown.length > 1
-      ? `<div class="strip-wrap"><div class="eyebrow">Les prochains jours</div><div class="strip" role="tablist">${shown
-          .map((d) => {
-            const cls = ["day", d.commande ? "on" : "off", d.key === today && "today", d.key === day?.key && "sel"].filter(Boolean).join(" ");
-            const label = `${relDay(h, d.key, today)} : ${d.commande ? d.plats.join(", ") : "pas de repas commandé"}`;
-            return `<button class="${cls}" role="tab" aria-selected="${d.key === day?.key}" title="${esc(label)}" aria-label="${esc(label)}" data-action="day:${d.key}">
-              <span class="wd">${esc(fmtDay(h, d.key, { weekday: "short" }).replace(".", ""))}</span>
-              <span class="n tabular">${esc(fmtDay(h, d.key, { day: "numeric" }))}</span><i></i></button>`;
-          })
-          .join("")}</div><div class="list">${shown
+      ? `<div class="strip-wrap"><div class="eyebrow">Les prochains jours</div><div class="strip" role="tablist">${this._chips(shown, day, today)}</div><div class="list">${shown
           .map((d) => {
             const cls = ["row", d.commande ? "on" : "off", d.key === today && "today", d.key === day?.key && "sel"].filter(Boolean).join(" ");
             const [first, ...rest] = d.commande ? d.plats : ["Pas de repas commandé"];
@@ -374,7 +404,10 @@ class JmgMenuCard extends HTMLElement {
 
   _action(kind, arg, entityId) {
     const more = (id) => this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
-    if (kind === "day") this._sel = arg === this._sel ? undefined : arg;
+    if (kind === "day" && !this._expanded) {
+      this._sel = arg;
+      this._expanded = true;
+    } else if (kind === "day") this._sel = arg === this._sel ? undefined : arg;
     else if (kind === "info") more(entityId);
     else if (kind === "hero" && this._config.on_click === "plus_d_infos") more(this._config.entity);
     else if (kind === "card") {
@@ -465,7 +498,7 @@ class JmgMenuCardEditor extends HTMLElement {
     this._form.schema = [
       { name: "entity", selector: { entity: { domain: "sensor", integration: "jmg_traiteur" } } },
       grid(
-        dropdown("affichage", { complet: "Complet", compact: "Simple (compact)" }),
+        dropdown("affichage", { complet: "Complet", jours: "Replié : prochains jours", compact: "Simple (une ligne)" }),
         dropdown("on_click", { deplier: "Déplier / replier", plus_d_infos: "Ouvrir la fiche de l'entité", aucun: "Rien" })
       ),
       grid(
